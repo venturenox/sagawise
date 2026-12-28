@@ -120,11 +120,13 @@ class Sagawise:
         :param event_name: the topic the message was published on
         :param is_retry: True when re-sending a report that may already have been delivered
         :param payload: the message body (a non-empty dict); Sagawise sends it back in the failure webhook
-        :raises ValueError: if a required argument is empty
+        :raises ValueError: if a required argument is empty or payload is not a dict
         :raises requests.exceptions.RequestException: if the request fails or Sagawise answers non-2xx
         """
-        if not workflow_instance_id or not workflow_version or not event_name or payload is None or payload == {}:
+        if not workflow_instance_id or not workflow_version or not event_name:
             raise ValueError('Required keys: workflow_instance_id, workflow_version, event_name, payload')
+        if not isinstance(payload, dict) or not payload:
+            raise ValueError('payload must be a non-empty dict')
 
         self._post('/update_instance', {
             'workflow_instance_id': workflow_instance_id,

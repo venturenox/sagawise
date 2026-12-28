@@ -74,6 +74,19 @@ def test_publish_with_default_is_retry_sends_request(sdk):
     assert json.loads(r["body"]) == {"order_id": 1}
 
 
+@pytest.mark.parametrize("payload", [None, {}, [], [1], "text", 42, False])
+def test_publish_rejects_invalid_payload_before_sending(sdk, payload):
+    with pytest.raises(ValueError, match="payload"):
+        sdk.publish_message("abc123", "1.0", "order_created", payload=payload)
+    assert _Handler.requests == []
+
+
+def test_publish_accepts_nested_values_in_a_nonempty_dict(sdk):
+    payload = {"items": [1, 2], "metadata": {"active": False}, "note": None}
+    sdk.publish_message("abc123", "1.0", "order_created", payload=payload)
+    assert json.loads(last()["body"]) == payload
+
+
 def test_consume_and_fail_send_requests(sdk):
     sdk.consume_message("abc123", "1.0", "order_created", "payments")
     assert last()["query"]["action_type"] == ["consume"]
